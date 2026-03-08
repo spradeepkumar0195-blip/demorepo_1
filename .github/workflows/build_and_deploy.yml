@@ -1,65 +1,54 @@
-name: Snowpark CI/CD Pipeline
+name: Deploy Snowpark Apps
 
+# Controls when the action will run. 
 on:
   push:
     branches:
       - dev
-  pull_request:
-    branches:
-      - dev
+
+  # Allows you to run this workflow manually from the Actions tab
+  workflow_dispatch:
 
 jobs:
-  build-test-deploy:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
+      # Checks-out your repository under $GITHUB_WORKSPACE, so your job can access it
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          repository: pradeepetl/snowparkdev
+          #path: dev
+          ref: dev
+          
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
 
-    - name: Checkout repository
-      uses: actions/checkout@v3
+      - name: Install Python packages
+        run: pip install -r requirements.txt
 
-    - name: Setup Python
-      uses: actions/setup-python@v4
-      with:
-        python-version: "3.9"
-
-    - name: Install dependencies
-      run: |
-        pip install --upgrade pip
-        pip install snowflake-cli
-        pip install snowflake-snowpark-python
-        pip install flake8 pytest
-        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-
-    - name: Lint code
-      run: |
-        flake8 src || true
-
-    - name: Run unit tests
-      run: |
-        if [ -d tests ]; then pytest tests; fi
-
-    - name: Build Snowpark Project
-      run: |
-        snow snowpark build
-
-    - name: Configure Snowflake Connection
-      run: |
-        mkdir -p ~/.snowflake
-        echo "[connections.cicd]" > ~/.snowflake/config.toml
-        echo "account = \"${{ secrets.SNOWFLAKE_ACCOUNT }}\"" >> ~/.snowflake/config.toml
-        echo "user = \"${{ secrets.SNOWFLAKE_USER }}\"" >> ~/.snowflake/config.toml
-        echo "password = \"${{ secrets.SNOWFLAKE_PASSWORD }}\"" >> ~/.snowflake/config.toml
-        echo "role = \"${{ secrets.SNOWFLAKE_ROLE }}\"" >> ~/.snowflake/config.toml
-        echo "warehouse = \"${{ secrets.SNOWFLAKE_WAREHOUSE }}\"" >> ~/.snowflake/config.toml
-        echo "database = \"${{ secrets.SNOWFLAKE_DATABASE }}\"" >> ~/.snowflake/config.toml
-        echo "schema = \"${{ secrets.SNOWFLAKE_SCHEMA }}\"" >> ~/.snowflake/config.toml
-
-    - name: Test Snowflake Connection
-      run: |
-        snow connection test --connection cicd
-
-    - name: Deploy Snowpark Project
-      run: |
-        snow snowpark deploy --connection cicd
-
-        dvmtupu-dev
+      - name: Deploy Snowpark apps
+        working-directory: first_snowpark_project
+        env:
+          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT_DEV }}
+          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER_DEV }}
+          SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD_DEV }}
+          SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE_DEV }}
+          SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE_DEV }}
+          SNOWFLAKE_DATABASE: ${{ secrets.SNOWFLAKE_DATABASE_DEV }}
+        run: python deploy_snowpark_app.py $GITHUB_WORKSPACE/first_snowpark_project
+      
+      - name: Deploy Snowpark tasks
+        env:
+          SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT_DEV }}
+          SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER_DEV }}
+          SNOWFLAKE_PASSWORD: ${{ secrets.SNOWFLAKE_PASSWORD_DEV }}
+          SNOWFLAKE_ROLE: ${{ secrets.SNOWFLAKE_ROLE_DEV }}
+          SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE_DEV }}
+          SNOWFLAKE_DATABASE: ${{ secrets.SNOWFLAKE_DATABASE_DEV }}
+          SNOWFLAKE_SCHEMA: ${{ secrets.SNOWFLAKE_SCHEMA_DEV }}
+        working-directory: first_snowpark_project/app
+        run: python create_task.py
