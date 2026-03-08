@@ -18,13 +18,14 @@ print("****** snowflake account ******")
 
 
 conn = snowflake.connector.connect(
-    user=os.environ.get('SNOWFLAKE_USER_DEV'),
-    password=os.environ.get('SNOWFLAKE_PASSWORD_DEV'),
-    account=os.environ.get("SNOWFLAKE_ACCOUNT_DEV"),
-    warehouse=os.environ.get('SNOWFLAKE_WAREHOUSE_DEV'),
-    database=os.environ.get('SNOWFLAKE_DATABASE_DEV'),
-    schema=os.environ.get('SNOWFLAKE_SCHEMA_DEV'),
-    role=os.environ.get('SNOWFLAKE_ROLE_DEV'))
+    user=os.environ["SNOWFLAKE_USER"],
+    password=os.environ["SNOWFLAKE_PASSWORD"],
+    account=os.environ["SNOWFLAKE_ACCOUNT"],
+    warehouse=os.environ["SNOWFLAKE_WAREHOUSE"],
+    database=os.environ["SNOWFLAKE_DATABASE"],
+    schema=os.environ["SNOWFLAKE_SCHEMA"],
+    role=os.environ["SNOWFLAKE_ROLE"]
+)
 
 print("connection established")
 print(conn)
