@@ -45,4 +45,10 @@ jobs:
           SNOWFLAKE_WAREHOUSE: ${{ secrets.SNOWFLAKE_WAREHOUSE_DEV }}
           SNOWFLAKE_DATABASE: ${{ secrets.SNOWFLAKE_DATABASE_DEV }}
           SNOWFLAKE_SCHEMA: ${{ secrets.SNOWFLAKE_SCHEMA_DEV }}
-        run: python create_task.py
+        run: python create_task.py .
+
+      - name: Debug variables
+        run: |
+          echo "Account: $SNOWFLAKE_ACCOUNT"
+          echo "User: $SNOWFLAKE_USER"
+          echo "Database: $SNOWFLAKE_DATABASE"
